@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>الرشيدي | شحن & اشتراكات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#ffb30f;
+      --muted:#98a0b3;
+      --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      --maxw:1100px;
+      --text:#e6eef6;
+      --error: #ff4757;
+      --success: #2ed573;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(180deg,#071025 0%, #081426 60%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      gap:20px;
+    }
+    .container{
+      width:100%;
+      max-width:var(--maxw);
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      margin-bottom:18px;
+    }
+    .logo{
+      background:linear-gradient(90deg,var(--accent),#ff6b6b);
+      padding:14px;
+      border-radius:12px;
+      font-weight:700;
+      color:#08212a;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:18px;
+      align-items:start;
+    }
+
+    /* main area */
+    .main{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    }
+    .section-title{
+      display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;
+    }
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+      gap:12px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:hover{transform:translateY(-6px); box-shadow: 0 14px 30px rgba(2,8,23,0.6)}
+    .card h3{margin:0 0 8px 0;font-size:15px}
+    .price{font-weight:700;font-size:16px;color:var(--accent)}
+    .muted{color:var(--muted);font-size:13px;margin-top:6px}
+
+    .btn{
+      display:inline-block;
+      background:var(--accent);
+      color:#08212a;
+      padding:10px 12px;
+      border-radius:10px;
+      font-weight:700;
+      text-decoration:none;
+      cursor:pointer;
+      border:none;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,0.06)}
+    .btn.small{padding:8px 10px;font-size:13px;border-radius:8px}
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* sidebar */
+    .sidebar{
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+      border-radius:var(--radius);
+      padding:16px;
+      height:fit-content;
+      position:sticky;
+      top:28px;
+    }
+    .sidebar h4{margin:0 0 8px 0}
+    .contact{display:flex;gap:10px;align-items:center;margin-top:8px}
+    .contact .tel{
+      background:var(--glass);
+      padding:8px 10px;border-radius:10px;font-weight:600;color:var(--accent)
+    }
+
+    footer{margin-top:16px;color:var(--muted);font-size:13px}
+
+    /* modal */
+    .modal-back{
+      position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:18px;z-index:80;
+    }
+    .modal{
+      width:100%;max-width:720px;background:linear-gradient(180deg,#071827,#0b1726);border-radius:14px;padding:18px;box-shadow: 0 30px 60px rgba(2,6,23,0.6);
+    }
+    .row{display:flex;gap:10px}
+    .col{flex:1}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    input,select,textarea{
+      width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text);
+      outline:none;font-size:14px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea{min-height:86px;resize:vertical}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .error-message {
+      color: var(--error);
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+    .input-error {
+      border-color: var(--error);
+    }
+
+    /* loading spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top: 2px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-right: 8px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* responsive */
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr; padding-bottom:30px}
+      .sidebar{position:static}
+    }
+    @media (max-width:420px){
+      body{padding:16px}
+      .logo{padding:10px;font-size:14px}
+      .row {
+        flex-direction: column;
+      }
+    }
+
+    /* small helpers */
+    .note{font-size:12px;color:var(--muted);margin-top:6px}
+    .badge{display:inline-block;background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;font-weight:700;color:var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">الرشيدي</div>
+      <div>
+        <h1>الرشيدي — شحن شدات، مجوهرات، اشتراكات ستارلينك وUSDT</h1>
+        <p class="lead">سهل — سريع — تواصل مباشر عبر واتساب لإتمام الطلب</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="main">
+        <!-- PUBG -->
+        <section style="margin-bottom:18px">
+          <div class="section-title">
+            <h2>📦 شدات PUBG Mobile</h2>
+            <div class="muted">اختر باقتك واضغط "شراء الآن" لاتمام الطلب عبر واتساب</div>
+          </div>
+
+          <div class="cards" id="pubg-cards">
+            <!-- cards generated by JS -->
+          </div>
+        </section>
+
+        <!-- Free Fire -->
+        <section style="margin-bottom:18px">
+          <div class="section-title">
+            <h2>💎 مجوهرات Free Fire</h2>
+            <div class="muted">اختر الباقة واضغط "شراء الآن"</div>
+          </div>
+
+          <div class="cards" id="ff-cards">
+            <!-- cards by JS -->
+          </div>
+        </section>
+
+        <!-- Starlink -->
+        <section style="margin-bottom:18px">
+          <div class="section-title">
+            <h2>🛰️ اشتراكات ستارلينك</h2>
+            <div class="muted">اشتراكات منفصلة — اضغط "اشتراك الآن" وأرسل تفاصيلك</div>
+          </div>
+
+          <div class="cards" id="starlink-cards">
+            <!-- generated by JS -->
+          </div>
+        </section>
+
+        <!-- USDT -->
+        <section style="margin-bottom:8px">
+          <div class="section-title">
+            <h2>💱 شراء / بيع USDT (P2P)</h2>
+            <div class="muted">اختار العملية وافتح محادثة جاهزة عبر واتساب</div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" onclick="openP2P('buy')">🟢 شراء USDT</button>
+            <button class="btn ghost" onclick="openP2P('sell')">🔴 بيع USDT</button>
+          </div>
+        </section>
+
+        <footer>
+          <div class="muted">رقم الحساب (بنكك): <strong>3384137</strong> — اسم الحساب: <strong>عبدالله أحمد عبدالله</strong></div>
+        </footer>
+      </main>
+
+      <aside class="sidebar">
+        <h4>تواصل سريع</h4>
+        <div class="contact">
+          <div class="tel">واتساب: +249114842129</div>
+        </div>
+        <div class="note">بعد الضغط على أي زر، تفتح لك رسالة جاهزة في واتساب — أرفق إيصال الدفع يدوياً داخل المحادثة.</div>
+
+        <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:12px 0;border-radius:2px">
+
+        <h4>ملحوظات</h4>
+        <ul style="padding-left:16px;color:var(--muted);margin:6px 0 0 0">
+          <li>جميع الأسعار بالـ "بنكك" أو بالعملات الواردة في التفاصيل.</li>
+          <li>العميل يضيف معرف اللعبة أو بيانات الاشتراك قبل الإرسال.</li>
+          <li>للطلبات الكبيرة تواصل معنا على نفس الرقم.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <!-- modal -->
+  <div class="modal-back" id="modalBack">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 id="modalTitle">تفاصيل الطلب</h3>
+          <div class="muted" id="modalSubtitle">املأ الحقول ثم اضغط إرسال عبر واتساب</div>
+        </div>
+        <button class="btn ghost small" onclick="closeModal()" aria-label="إغلاق النافذة">إغلاق</button>
+      </div>
+
+      <form id="modalForm" novalidate>
+        <div id="modalBody" style="margin-top:12px">
+          <!-- dynamic form -->
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" onclick="closeModal()">إلغاء</button>
+          <button type="submit" class="btn" id="sendBtn">
+            <span class="spinner" id="submitSpinner" style="display: none;"></span>
+            <span id="submitText">فتح واتساب</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIG ======
+    const PHONE_NUMBER = '+249114842129'; // رقم الواتساب اللي يتوجه له
+    const BANK_ACCOUNT = '3384137';
+    const BANK_NAME = 'عبدالله أحمد عبدالله';
+
+    // ====== DATA ======
+    const pubgPackages = [
+      { id:'pubg-325', title:'325 شدة', qty:'325 شدة', priceText:'20,000 بنكك', priceVal:20000 },
+      { id:'pubg-660', title:'660 شدة', qty:'660 شدة', priceText:'40,000 بنكك', priceVal:40000 },
+      { id:'pubg-1800', title:'1800 شدة', qty:'1800 شدة', priceText:'100,000 بنكك', priceVal:100000 },
+      { id:'pubg-3850', title:'3850 شدة', qty:'3850 شدة', priceText:'200,000 بنكك', priceVal:200000 }
+    ];
+
+    const ffPackages = [
+      { id:'ff-110', title:'110 مجوهرة', qty:'110 مجوهرة', priceText:'5,500 بنكك', priceVal:5500 },
+      { id:'ff-231', title:'231 مجوهرة', qty:'231 مجوهرة', priceText:'11,000 بنكك', priceVal:11000 },
+      { id:'ff-583', title:'583 مجوهرة', qty:'583 مجوهرة', priceText:'22,000 بنكك', priceVal:22000 },
+      { id:'ff-1180', title:'1180 مجوهرة', qty:'1180 مجوهرة', priceText:'42,000 بنكك', priceVal:42000 },
+      { id:'ff-2420', title:'2420 مجوهرة', qty:'2420 مجوهرة', priceText:'85,000 بنكك', priceVal:85000 }
+    ];
+
+    // starlink (as provided: prices already +15% in USD & جنيه)
+    const starlinkSubs = [
+      { id:'st-ru', name:'الرواندي', orig:'128,000 RWF', usd:'$112', egp:'418,000 جنيه' },
+      { id:'st-zm', name:'الزامبي', orig:'2,500 ZMW', usd:'$126', egp:'484,150 جنيه' },
+      { id:'st-ke', name:'الكيني', orig:'14,000 KES', usd:'$126', egp:'469,200 جنيه' },
+      { id:'st-mw', name:'الملاوي', orig:'170,000 MWK', usd:'$114', egp:'425,500 جنيه' },
+      { id:'st-eu', name:'الأوروبي', orig:'€89', usd:'$121', egp:'449,650 جنيه' },
+      { id:'st-ng', name:'النيجيري', orig:'49,000 NGN', usd:'$40',  egp:'144,900 جنيه' },
+      { id:'st-ss', name:'جنوب سوداني', orig:'$100', usd:'$127', egp:'430,100 جنيه' },
+      { id:'st-ye', name:'اليمني', orig:'$100', usd:'$127', egp:'430,100 جنيه' },
+      { id:'st-fr', name:'الفرنسي', orig:'€72', usd:'$108', egp:'368,000 جنيه' },
+      { id:'st-cy', name:'القبرصي', orig:'€72', usd:'$108', egp:'368,000 جنيه' }
+    ];
+
+    // ====== RENDER CARDS ======
+    function makeCardHtml(item, type){
+      return `
+        <div class="card" data-type="${type}" data-id="${item.id}" data-title="${item.title || item.name}" data-price="${item.priceText || item.usd || item.egp}">
+          <h3>${item.title || item.name}</h3>
+          <div class="price">${item.priceText || (item.usd + ' — ' + item.egp)}</div>
+          <div class="muted">${item.qty || item.orig || ''}</div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" onclick="openPurchase('${type}','${item.id}')">شراء الآن</button>
+            <button class="btn ghost small" onclick="previewDetails('${type}','${item.id}')">تفاصيل</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const pubgRoot = document.getElementById('pubg-cards');
+    pubgRoot.innerHTML = pubgPackages.map(i=>makeCardHtml(i,'pubg')).join('');
+    const ffRoot = document.getElementById('ff-cards');
+    ffRoot.innerHTML = ffPackages.map(i=>makeCardHtml(i,'ff')).join('');
+    const stRoot = document.getElementById('starlink-cards');
+    stRoot.innerHTML = starlinkSubs.map(i=>makeCardHtml(i,'st')).join('');
+
+    // ====== MODAL LOGIC ======
+    const modalBack = document.getElementById('modalBack');
+    const modalBody = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const modalForm = document.getElementById('modalForm');
+    const submitSpinner = document.getElementById('submitSpinner');
+    const submitText = document.getElementById('submitText');
+
+    let currentContext = null;
+
+    function openPurchase(type,id){
+      currentContext = { type, id };
+      const item = findItem(type,id);
+      modalTitle.textContent = (type === 'st') ? `اشتراك ستارلينك — ${item.name}` : `طلب شراء — ${item.title}`;
+      modalSubtitle.textContent = 'املأ البيانات المطلوبة ثم اضغط فتح واتساب';
+      
+      // build form according to type
+      if(type === 'pubg' || type === 'ff'){
+        modalBody.innerHTML = `
+          <div class="form-group">
+            <label for="field_id">معرف اللعبة (ID)</label>
+            <input type="text" id="field_id" name="gameId" placeholder="مثال: 123456789" required />
+            <div class="error-message" id="field_id_error">يرجى إدخال معرف اللعبة</div>
+          </div>
+          <div class="form-group">
+            <label for="field_tx">رقم العملية / رقم التحويل</label>
+            <input type="text" id="field_tx" name="transactionId" placeholder="مثال: 987654321" required />
+            <div class="error-message" id="field_tx_error">يرجى إدخال رقم العملية</div>
+            <div class="note">أدخل اسم ملف الإيصال (مثال IMG_6160.png) وسيُطلب رفعه يدوياً داخل واتساب.</div>
+          </div>
+          <div class="form-group">
+            <label for="field_receipt">اسم ملف الإيصال (اختياري)</label>
+            <input type="text" id="field_receipt" name="receipt" placeholder='مثال: "IMG_6160.png"' />
+          </div>
+        `;
+      } else if(type === 'st'){
+        modalBody.innerHTML = `
+          <div class="form-group">
+            <label for="field_userid">معرف المستخدم على الموقع</label>
+            <input type="text" id="field_userid" name="userId" placeholder="مثال: b1eb11ee51a74a9a8203" required />
+            <div class="error-message" id="field_userid_error">يرجى إدخال معرف المستخدم</div>
+          </div>
+          <div class="row">
+            <div class="col form-group">
+              <label for="field_email">البريد الإلكتروني</label>
+              <input type="email" id="field_email" name="email" placeholder="مثال: bankabdalla@gmail.com" required />
+              <div class="error-message" id="field_email_error">يرجى إدخال بريد إلكتروني صحيح</div>
+            </div>
+            <div class="col form-group">
+              <label for="field_pass">كلمة المرور</label>
+              <input type="password" id="field_pass" name="password" placeholder="مثال: A@bdalla123" required />
+              <div class="error-message" id="field_pass_error">يرجى إدخال كلمة المرور</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="field_tx">رقم العملية</label>
+            <input type="text" id="field_tx" name="transactionId" placeholder="مثال: 3455" required />
+            <div class="error-message" id="field_tx_error">يرجى إدخال رقم العملية</div>
+          </div>
+          <div class="form-group">
+            <label for="field_receipt">اسم ملف الإيصال (اختياري)</label>
+            <input type="text" id="field_receipt" name="receipt" placeholder='مثال: "IMG_6160.png"' />
+            <div class="note">الرجاء رفع صورة الإيصال يدوياً في رسالة واتساب بعد فتحها.</div>
+          </div>
+        `;
+      }
+      modalBack.style.display = 'flex';
+      
+      // Focus on first input
+      setTimeout(() => {
+        const firstInput = modalBody.querySelector('input');
+        if (firstInput) firstInput.focus();
+      }, 100);
+    }
+
+    function closeModal(){
+      modalBack.style.display = 'none';
+      modalBody.innerHTML = '';
+      modalForm.reset();
+      hideLoading();
+    }
+
+    function previewDetails(type,id){
+      const item = findItem(type,id);
+      alert((type==='st' ? 'اشتراك: ':'باقة: ') + (item.title || item.name) + '\nالسعر: ' + (item.priceText || (item.usd + ' — ' + item.egp)));
+    }
+
+    function findItem(type,id){
+      if(type==='pubg') return pubgPackages.find(x=>x.id===id);
+      if(type==='ff') return ffPackages.find(x=>x.id===id);
+      if(type==='st') return starlinkSubs.find(x=>x.id===id);
+      return null;
+    }
+
+    // P2P open
+    function openP2P(mode){
+      currentContext = { type:'p2p', mode };
+      modalTitle.textContent = (mode==='buy') ? 'طلب شراء USDT' : 'طلب بيع USDT';
+      modalSubtitle.textContent = 'املأ التفاصيل ثم افتح واتساب';
+      modalBody.innerHTML = `
+        <div class="form-group">
+          <label for="field_name">اسمك أو حسابك</label>
+          <input type="text" id="field_name" name="name" placeholder="مثال: عبدالله" required />
+          <div class="error-message" id="field_name_error">يرجى إدخال الاسم</div>
+        </div>
+        <div class="row">
+          <div class="col form-group">
+            <label for="field_amount">المبلغ (USDT)</label>
+            <input type="number" id="field_amount" name="amount" placeholder="مثال: 50" required min="1" />
+            <div class="error-message" id="field_amount_error">يرجى إدخال مبلغ صحيح</div>
+          </div>
+          <div class="col form-group">
+            <label for="field_method">السعر أو طريقة الدفع</label>
+            <input type="text" id="field_method" name="method" placeholder="مثال: بنكك / التحويل" required />
+            <div class="error-message" id="field_method_error">يرجى إدخال طريقة الدفع</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="field_tx">رقم العملية (إن وجد)</label>
+          <input type="text" id="field_tx" name="transactionId" placeholder="مثال: 44455" />
+        </div>
+      `;
+      modalBack.style.display = 'flex';
+      
+      // Focus on first input
+      setTimeout(() => {
+        const firstInput = modalBody.querySelector('input');
+        if (firstInput) firstInput.focus();
+      }, 100);
+    }
+
+    // Show/hide loading state
+    function showLoading() {
+      submitSpinner.style.display = 'inline-block';
+      submitText.textContent = 'جاري التحميل...';
+      document.getElementById('sendBtn').disabled = true;
+    }
+    
+    function hideLoading() {
+      submitSpinner.style.display = 'none';
+      submitText.textContent = 'فتح واتساب';
+      document.getElementById('sendBtn').disabled = false;
+    }
+
+    // Form validation
+    function validateForm() {
+      let isValid = true;
+      const inputs = modalBody.querySelectorAll('input[required]');
+      
+      inputs.forEach(input => {
+        const errorElement = document.getElementById(`${input.id}_error`);
+        if (!input.value.trim()) {
+          input.classList.add('input-error');
+          if (errorElement) errorElement.style.display = 'block';
+          isValid = false;
+        } else {
+          input.classList.remove('input-error');
+          if (errorElement) errorElement.style.display = 'none';
+        }
+        
+        // Email validation
+        if (input.type === 'email' && input.value.trim()) {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(input.value)) {
+            input.classList.add('input-error');
+            if (errorElement) {
+              errorElement.textContent = 'يرجى إدخال بريد إلكتروني صحيح';
+              errorElement.style.display = 'block';
+            }
+            isValid = false;
+          }
+        }
+      });
+      
+      return isValid;
+    }
+
+    // ====== MESSAGE BUILD & OPEN WHATSAPP ======
+    function buildMessage() {
+      if (!currentContext) return '';
+      
+      const { type, id, mode } = currentContext;
+      const formData = new FormData(modalForm);
+      let message = '';
+      
+      if(type === 'pubg' || type === 'ff'){
+        const item = findItem(type, id);
+        const gameId = formData.get('gameId') || '[لم يُدخل العميل المعرف]';
+        const tx = formData.get('transactionId') || '[لم يُدخل رقم العملية]';
+        const receipt = formData.get('receipt') || '';
+        
+        message =
+`السلام عليكم، أود إتمام طلب شراء:
+
+معرف اللعبة: ${gameId}
+المنتجات:
+- ${item.qty} (${item.title || item.name}) بسعر ${item.priceText}
+المجموع الكلي: ${item.priceText}
+
+تفاصيل التحويل البنكي:
+رقم الحساب: ${BANK_ACCOUNT}
+اسم صاحب الحساب: ${BANK_NAME}
+
+${ receipt ? 'لقد قمت برفع إيصال الدفع باسم: "'+receipt+'".\n' : ''}**الرجاء إرفاق نفس الإيصال يدويًا في رسالة الواتساب هذه لتأكيد الطلب.**`;
+      } else if(type === 'st'){
+        const item = findItem('st', id);
+        const userid = formData.get('userId') || '[لم يُدخل معرف المستخدم]';
+        const email = formData.get('email') || '[لم يُدخل البريد الإلكتروني]';
+        const pass = formData.get('password') || '[لم يُدخل كلمة المرور]';
+        const tx = formData.get('transactionId') || '[لم يُدخل رقم العملية]';
+        const receipt = formData.get('receipt') || '';
+        
+        message =
+`السلام عليكم، أود الاشتراك في ستارلينك:
+
+معرف المستخدم على الموقع: ${userid}
+نوع الاشتراك: ${item.name}
+البريد الإلكتروني: ${email}
+كلمة المرور: ${pass}
+السعر الأصلي: ${item.orig}
+السعر بالدولار: ${item.usd}
+السعر بالجنيه: ${item.egp}
+رقم العملية: ${tx}
+
+${ receipt ? 'لقد قمت برفع إيصال الدفع باسم: "'+receipt+'".\n' : ''}الرجاء إرسال صورة إيصال الدفع في رسالة الواتساب هذه لتأكيد الطلب.`;
+      } else if(type === 'p2p'){
+        const name = formData.get('name') || '[الاسم غير مُدخل]';
+        const amount = formData.get('amount') || '[المبلغ]';
+        const method = formData.get('method') || '[طريقة الدفع]';
+        const tx = formData.get('transactionId') || '';
+        
+        message =
+`السلام عليكم،
+أرغب في ${mode === 'buy' ? 'شراء' : 'بيع'} USDT:
+
+الاسم/الحساب: ${name}
+المبلغ: ${amount} USDT
+طريقة الدفع/السعر: ${method}
+${tx ? 'رقم العملية: '+tx + '\n' : ''}
+
+الرجاء التواصل لإنهاء العملية.` ;
+      } else {
+        message = 'مرحباً، أريد الاستفسار.';
+      }
+      
+      return message;
+    }
+
+    function sendToWhatsApp() {
+      const message = buildMessage();
+      const encoded = encodeURIComponent(message);
+      const url = `https://wa.me/${PHONE_NUMBER.replace(/\D/g,'')}?text=${encoded}`;
+      window.open(url, '_blank');
+    }
+
+    // Form submission handler
+    modalForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      if (!validateForm()) return;
+      
+      showLoading();
+      
+      // Small delay to show loading state
+      setTimeout(() => {
+        sendToWhatsApp();
+        hideLoading();
+        closeModal();
+      }, 800);
+    });
+
+    // close modal on bg click
+    modalBack.addEventListener('click', (e)=>{
+      if(e.target === modalBack) closeModal();
+    });
+
+    // keyboard escape
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape') closeModal();
+    });
+
+    // Input validation on blur
+    document.addEventListener('blur', function(e) {
+      if (e.target.tagName === 'INPUT' && e.target.hasAttribute('required')) {
+        validateForm();
+      }
+    }, true);
+  </script>
+</body>
+</html>
